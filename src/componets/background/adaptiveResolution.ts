@@ -33,8 +33,8 @@ const LOWERINGS_TO_DECIDE = 2;
 // stalls of chunks and shader compiles loading); a 30 fps cap never gets there
 const HOPELESS_MS = 1000 / 15;
 const HOPELESS_WINDOWS = 8;
-// Too slow for good: slow (see SLOW_FACTOR) at the lowest resolution for this many windows (8 s); a lighter
-// background then serves the page better than one that keeps it under 48 fps
+// Too slow for good: slow (see SLOW_FACTOR) at the lowest resolution for this many windows (8 s); the
+// background then renders less often (see shaderLoop), so the page does not stay under 48 fps
 const SLOW_AT_MINIMUM_WINDOWS = 16;
 // Slow at the lowest resolution can still be a frame cap, which is only told apart by drawing fewer
 // pixels: one trial window at this share of the lowest pixel count (0.7 per side) answers it
@@ -60,8 +60,9 @@ export interface AdaptiveResolutionOptions {
     raiseAboveBudget: boolean;
     // frame rate the budget is spread over, normally the highest the shader renders at
     fps: number;
-    // even the lowest resolution is far too slow for this device
-    onTooSlow?: () => void;
+    // even the lowest resolution is far too slow for this device; called again each time it stays that slow.
+    // hopeless: under 15 fps (see HOPELESS_MS)
+    onTooSlow?: (hopeless: boolean) => void;
 }
 
 export function createAdaptiveResolution({
@@ -91,7 +92,6 @@ export function createAdaptiveResolution({
     let slowWindows = 0;
     let hopelessWindows = 0;
     let slowAtMinimumWindows = 0;
-    let gaveUp = false;
     // a frame cap found by lowering the resolution without effect; 0 while none is known
     let paceMs = 0;
     // the resolution before the latest lowerings, to check whether they helped
@@ -163,9 +163,11 @@ export function createAdaptiveResolution({
         const targetMs = Math.max(frameTargetMs, paceMs);
         hopelessWindows = atMinimum() && averageMs > HOPELESS_MS ? hopelessWindows + 1 : 0;
         slowAtMinimumWindows = atMinimum() && averageMs > targetMs * SLOW_FACTOR ? slowAtMinimumWindows + 1 : 0;
-        if ((hopelessWindows >= HOPELESS_WINDOWS || slowAtMinimumWindows >= SLOW_AT_MINIMUM_WINDOWS) && !gaveUp) {
-            gaveUp = true;
-            onTooSlow?.();
+        if (hopelessWindows >= HOPELESS_WINDOWS || slowAtMinimumWindows >= SLOW_AT_MINIMUM_WINDOWS) {
+            const hopeless = hopelessWindows >= HOPELESS_WINDOWS;
+            hopelessWindows = 0;
+            slowAtMinimumWindows = 0;
+            onTooSlow?.(hopeless);
             return;
         }
 

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 import * as cityShader from '../../../../shaders/city-shader.ts?figma-shader';
 import BackgroundErrorBoundary from '../BackgroundErrorBoundary';
-import { canUseWebGL, cityBudget, isLowPowerDevice } from '../deviceProfile';
+import { canUseWebGL, cityBudget, hasWebGL, isLowPowerDevice } from '../deviceProfile';
 import { perfStats } from '../perfStats';
 import { runCityWebgl } from './cityWebgl';
 import { canRunFigmaShader, runFigmaShader, type ShaderOptions } from './figmaShaderHost';
@@ -24,8 +24,9 @@ function fallbackMode(): Mode {
     return 'static';
 }
 
-// The city drawn with WebGL when WebGPU is missing or failed (Chrome has no WebGPU on many Android GPUs)
-const cityModeWithoutWebgpu = (): Mode => (canUseWebGL() ? 'webgl' : fallbackMode());
+// The city drawn with WebGL when WebGPU is missing or failed (Chrome has no WebGPU on many Android GPUs),
+// also WebGL drawn on the CPU, which shows the city as a still picture
+const cityModeWithoutWebgpu = (): Mode => (hasWebGL() ? 'webgl' : fallbackMode());
 
 // The 3D city from the Figma design: the same shader file runs in Figma and here.
 // Scroll position drives the camera; browsers without WebGPU draw the same city with WebGL.
@@ -106,9 +107,7 @@ function ShaderBackground() {
             // the city moves little once the camera has stopped; 30 fps halves the GPU load while reading
             idleFps: 30,
             idle: () => Math.abs(target - progress) < 0.0005,
-            // the GPU cannot even draw the city at the lowest resolution: the three.js world is lighter,
-            // and it falls back to the static background in turn when that is too slow as well
-            onTooSlow: () => switchTo(fallbackMode(), 'city too slow on this GPU'),
+            still: !canUseWebGL(),
         };
 
         if (mode === 'webgl') {

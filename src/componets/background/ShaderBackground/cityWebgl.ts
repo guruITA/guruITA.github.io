@@ -302,8 +302,8 @@ export function runCityWebgl(
         budget = (vendor) => cityBudget(vendor, false),
         idleFps = MAX_FPS,
         idle = () => false,
+        still = false,
         onDeviceLost,
-        onTooSlow,
     }: ShaderOptions = {},
 ): () => void {
     const gl = canvas.getContext('webgl2', {
@@ -367,7 +367,7 @@ export function runCityWebgl(
             gl.uniform4fv(uniforms.coreCol, values.coreCol);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
         },
-        { maxPixelRatio, minPixelRatio, budget: budget(webglGpuVendor()), idleFps, idle, onTooSlow },
+        { maxPixelRatio, minPixelRatio, budget: budget(webglGpuVendor()), idleFps, idle, still },
     );
 
     return () => {
