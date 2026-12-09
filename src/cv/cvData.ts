@@ -59,6 +59,10 @@ const en: CvData = {
             title: 'Software Engineering (Bachelor, HBO)',
             place: 'Amsterdam University of Applied Sciences (HvA), Amsterdam',
             period: 'Sep 2023 - present',
+            points: [
+                'Average grade 8.2 (180 of 240 credits), propedeuse 8.5. Software Engineering 8, AI & Data Engineer 7, internship at Domits 8, Smart Cities Embedded & Robotics Engineer 9.',
+                'Now: Advanced Studio Social Impact, then my graduation internship from February 2027.',
+            ],
         },
         {
             title: 'Software Developer (MBO level 4)',
@@ -69,11 +73,6 @@ const en: CvData = {
             title: 'Automotive Technician (MBO level 2)',
             place: 'MBO College Westpoort, Amsterdam',
             period: 'Sep 2018 - Sep 2020',
-        },
-        {
-            title: 'Mobility and Transport',
-            place: 'Montessori College Oost, Amsterdam',
-            period: 'Aug 2014 - Jun 2018',
         },
     ],
     internships: [
@@ -162,6 +161,10 @@ const nl: CvData = {
             title: 'Software Engineering (bachelor, hbo)',
             place: 'Hogeschool van Amsterdam (HvA), Amsterdam',
             period: 'sep 2023 - heden',
+            points: [
+                'Gemiddeld 8,2 (180 van 240 EC), propedeuse 8,5. Software Engineering 8, AI & Data Engineer 7, stage bij Domits 8, Smart Cities Embedded & Robotics Engineer 9.',
+                'Nu: Advanced Studio Social Impact, daarna mijn afstudeerstage vanaf februari 2027.',
+            ],
         },
         {
             title: 'Software Developer (mbo niveau 4)',
@@ -172,11 +175,6 @@ const nl: CvData = {
             title: 'Autotechnicus (mbo niveau 2)',
             place: 'MBO College Westpoort, Amsterdam',
             period: 'sep 2018 - sep 2020',
-        },
-        {
-            title: 'Mobiliteit en Transport',
-            place: 'Montessori College Oost, Amsterdam',
-            period: 'aug 2014 - jun 2018',
         },
     ],
     internships: [
