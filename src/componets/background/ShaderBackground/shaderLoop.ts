@@ -9,10 +9,6 @@ import { perfStats } from '../perfStats';
 
 // 120 and 144 Hz screens would otherwise render the background twice as often
 export const MAX_FPS = 60;
-// When even the lowest resolution is too slow, the background renders less often, one step at a time,
-// so every device keeps the same city. 0 keeps the last frame as a still picture: without a usable GPU
-// one frame takes about half a second, and drawing more often would hold up the whole page.
-const SLOW_FPS_STEPS = [30, 20, 15, 0];
 
 export interface LoopFrame {
     // canvas size in device pixels
@@ -33,31 +29,23 @@ export interface ShaderLoopOptions {
     // frame rate while idle() is true, to save battery when nothing moves
     idleFps: number;
     idle: () => boolean;
-    // draw one frame and keep it, for a device without a usable GPU
-    still: boolean;
+    // even the lowest resolution is far too slow for this device
+    onTooSlow?: () => void;
 }
 
 // Draws on the canvas until the returned function is called
 export function startShaderLoop(
     canvas: HTMLCanvasElement,
     draw: (frame: LoopFrame) => void,
-    { maxPixelRatio, minPixelRatio, budget, idleFps, idle, still }: ShaderLoopOptions,
+    { maxPixelRatio, minPixelRatio, budget, idleFps, idle, onTooSlow }: ShaderLoopOptions,
 ): () => void {
     const maxRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
-    let fpsCap = still ? 0 : MAX_FPS;
-    // in still mode: whether the current canvas size has its frame
-    let drawnStill = false;
     const resolution = createAdaptiveResolution({
         maxRatio,
         minRatio: Math.min(minPixelRatio, maxRatio),
         ...budget,
         fps: MAX_FPS,
-        onTooSlow: (hopeless) => {
-            fpsCap = hopeless ? 0 : (SLOW_FPS_STEPS.find((fps) => fps < fpsCap) ?? 0);
-            perfStats.backgroundReason = fpsCap
-                ? `city too slow on this GPU, capped at ${fpsCap} fps`
-                : 'city too slow on this GPU, shown as a still picture';
-        },
+        onTooSlow,
     });
     const frame: LoopFrame = { width: 1, height: 1, time: 0, deltaTime: 0, mouse: null };
 
@@ -79,8 +67,6 @@ export function startShaderLoop(
         }
         canvas.width = width;
         canvas.height = height;
-        // a resized canvas is blank
-        drawnStill = false;
     };
     const handleResize = () => {
         cssWidth = canvas.clientWidth;
@@ -102,12 +88,7 @@ export function startShaderLoop(
         // every page frame counts, also those the background skips: at 30 fps idle a heavy background
         // can still pull the whole page down to 30 fps, which only shows between its own frames
         resolution.sample(now, MAX_FPS);
-        if (fpsCap === 0) {
-            if (drawnStill) {
-                return;
-            }
-            drawnStill = true;
-        } else if (!shouldRender(now, Math.min(fpsCap, idle() ? idleFps : MAX_FPS))) {
+        if (!shouldRender(now, idle() ? idleFps : MAX_FPS)) {
             return;
         }
         // a no-op unless the resolution changed
