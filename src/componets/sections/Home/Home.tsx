@@ -1,5 +1,5 @@
 import { lazy, useEffect, useState, type PointerEvent, type ReactNode } from 'react';
-import profileImage from '../../../assets/profile.webp';
+import profileImage from '../../../assets/profile-photo.webp';
 import ContactForm from '../../forms/ContactForm/ContactForm';
 import SocialLinks from '../../layout/SocialLinks/SocialLinks';
 import Carousel from '../../ui/Carousel/Carousel';
