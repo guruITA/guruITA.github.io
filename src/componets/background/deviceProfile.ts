@@ -48,6 +48,11 @@ export function canUseWebGL(): boolean {
     return name !== null && !SOFTWARE_RENDERER.test(name);
 }
 
+// Any WebGL, also one drawn on the CPU; the city background then shows as a still picture
+export function hasWebGL(): boolean {
+    return webglRendererName() !== null;
+}
+
 // GPU maker from the WebGL renderer name, in the words WebGPU's adapter.info.vendor uses
 export function webglGpuVendor(): string {
     const name = webglRendererName() ?? '';

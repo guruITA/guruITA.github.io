@@ -33,11 +33,11 @@ export interface ShaderOptions {
     minPixelRatio?: number;
     // what this GPU keeps up with the shader, given its vendor ('' when unknown; see adaptiveResolution)
     budget?: (vendor: string) => GpuBudget;
-    // even the lowest resolution is far too slow for this device
-    onTooSlow?: () => void;
     // frame rate while idle() is true, to save battery when nothing moves
     idleFps?: number;
     idle?: () => boolean;
+    // draw one frame and keep it, for a device without a usable GPU
+    still?: boolean;
     // the GPU was reset or removed (driver update, tab evicted on a phone)
     onDeviceLost?: () => void;
 }
@@ -87,8 +87,8 @@ export async function runFigmaShader(
         budget = () => ({ pixelsPerSecond: 10_000_000, raiseAboveBudget: false }),
         idleFps = MAX_FPS,
         idle = () => false,
+        still = false,
         onDeviceLost,
-        onTooSlow,
     }: ShaderOptions = {},
 ): Promise<() => void> {
     const adapter = await navigator.gpu.requestAdapter();
@@ -148,7 +148,7 @@ export async function runFigmaShader(
             shader.render(device, frame);
             frame.frame += 1;
         },
-        { maxPixelRatio, minPixelRatio, budget: gpuBudget, idleFps, idle, onTooSlow },
+        { maxPixelRatio, minPixelRatio, budget: gpuBudget, idleFps, idle, still },
     );
 
     return () => {
